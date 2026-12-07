@@ -229,7 +229,9 @@ export function buildReports(state: CondoState): MonthReport[] {
   let reserve = state.openingReserveCents;
 
   const months = sortMonthsAsc(state.months);
-  // O dinheiro de uma despesa sai no dia em que foi paga, não no mês em que foi lançada.
+  // A despesa sai do caixa do mês em que foi lançada, mesmo que tenha sido paga
+  // depois (as contas de outubro, pagas em novembro, debitam em outubro). Só não
+  // sai se já estava paga até a data do saldo inicial: aí já está dentro dele.
   const cashOut = months.map(() => ({ total: 0, reserve: 0 }));
   const toPayBy = months.map(() => 0);
   months.forEach((month, monthIndex) => {
@@ -242,8 +244,7 @@ export function buildReports(state: CondoState): MonthReport[] {
       }
       const date = e.paidOn ?? lastDayOf(month.competence);
       if (state.openingDate && date <= state.openingDate) continue;
-      const target = months.findIndex(m => m.competence >= date.slice(0, 7));
-      const slot = cashOut[target === -1 ? months.length - 1 : target];
+      const slot = cashOut[monthIndex];
       slot.total += e.amountCents;
       if (e.fromReserve) slot.reserve += e.amountCents;
     }
