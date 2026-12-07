@@ -4,6 +4,8 @@
 
 Com o mês de novembro criado, as contas de outubro pagas em novembro passaram a sair do caixa de novembro, e a conta corrente de outubro ficava acima do banco. Agora a despesa debita no **mês em que foi lançada**, mesmo que paga depois, e o fechamento de outubro bate com o banco. Despesa paga até a data do saldo inicial continua fora do cálculo.
 
+A documentação e a dica da aba Pagamentos passaram a dizer a mesma regra: o dinheiro que entra paga as despesas do mês, a cota de cada mês é lançada no mês dela mesmo recebida depois, e fechar o mês congela o saldo final, que abre o mês seguinte.
+
 ## 2026-11-08 a 2026-11-15: Vercel, cálculo da planilha e produção
 
 O app saiu do ambiente local, passou a calcular como a planilha do condomínio e foi para produção.
