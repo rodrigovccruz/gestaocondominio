@@ -6,6 +6,8 @@ Com o mês de novembro criado, as contas de outubro pagas em novembro passaram a
 
 A documentação e a dica da aba Pagamentos passaram a dizer a mesma regra: o dinheiro que entra paga as despesas do mês, a cota de cada mês é lançada no mês dela mesmo recebida depois, e fechar o mês congela o saldo final, que abre o mês seguinte.
 
+O caixa do condomínio (quadro dos moradores e Painel do síndico) agora termina na **conta corrente (dinheiro agora)**, depois do fundo de reserva e do condomínio, que somam esse total. A previsão do fim do mês saiu do caixa e ganhou um quadro próprio.
+
 ## 2026-11-08 a 2026-11-15: Vercel, cálculo da planilha e produção
 
 O app saiu do ambiente local, passou a calcular como a planilha do condomínio e foi para produção.

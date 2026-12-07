@@ -50,6 +50,7 @@ import {
 import { BuildingBoard } from "@/components/condo/building-board";
 import {
   CashLines,
+  ForecastLines,
   ChargeRule,
   QuotaTable,
 } from "@/components/condo/quota-table";
@@ -347,6 +348,10 @@ function PainelTab({
         locked={locked}
         onSave={onSaveBank}
       />
+
+      <Panel title="Previsão do fim do mês">
+        <ForecastLines cash={cash} />
+      </Panel>
 
       {!locked ? (
         <button type="button" className="link-danger" onClick={onDelete}>

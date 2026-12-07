@@ -119,8 +119,9 @@ export function QuotaTable({
 }
 
 /**
- * Caixa do mês. A conta corrente (dinheiro agora) é a soma do fundo de reserva
- * e do condomínio; a previsão do fim do mês tem a mesma divisão.
+ * Caixa do mês, na ordem de uma conta: como o saldo chegou até aqui e onde está
+ * o dinheiro. A última linha é a conta corrente (dinheiro agora), que é a soma
+ * do fundo de reserva e do condomínio.
  */
 export function CashLines({ cash }: { cash: PublicCash }) {
   const money = (cents: number) => (
@@ -140,11 +141,7 @@ export function CashLines({ cash }: { cash: PublicCash }) {
         <dt>Despesas pagas</dt>
         <dd className="bad">− {formatMoney(cash.expensesCents)}</dd>
       </div>
-      <div className="lines-total">
-        <dt>Conta corrente (dinheiro agora)</dt>
-        {money(cash.closingCents)}
-      </div>
-      <div className="sub">
+      <div className="gap">
         <dt>
           Fundo de reserva
           <small>
@@ -158,11 +155,30 @@ export function CashLines({ cash }: { cash: PublicCash }) {
         </dt>
         {money(cash.reserveClosingCents)}
       </div>
-      <div className="sub">
+      <div>
         <dt>Condomínio</dt>
         {money(cash.condoClosingCents)}
       </div>
-      <div className="gap">
+      <div className="lines-total">
+        <dt>Conta corrente (dinheiro agora)</dt>
+        {money(cash.closingCents)}
+      </div>
+    </dl>
+  );
+}
+
+/** Previsão do fim do mês: o que falta receber e pagar, e como fica o saldo. */
+export function ForecastLines({ cash }: { cash: PublicCash }) {
+  const money = (cents: number) => (
+    <dd className={cents < 0 ? "bad" : undefined}>{formatMoney(cents)}</dd>
+  );
+  return (
+    <dl className="lines">
+      <div>
+        <dt>Conta corrente (dinheiro agora)</dt>
+        {money(cash.closingCents)}
+      </div>
+      <div>
         <dt>A receber dos apartamentos</dt>
         <dd className="good">+ {formatMoney(cash.toReceiveCents)}</dd>
       </div>
