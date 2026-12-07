@@ -1087,7 +1087,7 @@ function PagamentosTab({
             <tr>
               <th>Apto</th>
               <th className="num">A pagar</th>
-              <th>Recebido no mês (R$)</th>
+              <th>Pago desta cota (R$)</th>
               {!locked ? <th /> : null}
             </tr>
           </thead>
@@ -1137,8 +1137,10 @@ function PagamentosTab({
         </table>
       </div>
       <p className="muted small">
-        Lance aqui o que entrou no banco neste mês, inclusive atrasados. Quem
-        pagar menos carrega a diferença para o mês seguinte.
+        Lance aqui o que cada apartamento pagou da cota deste mês, mesmo que o
+        dinheiro entre no banco depois: ele paga as despesas deste mês e o saldo
+        final fica aqui. Quem pagar menos carrega a diferença para o mês
+        seguinte.
       </p>
     </Panel>
   );

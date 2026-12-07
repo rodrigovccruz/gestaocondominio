@@ -15,8 +15,8 @@ O mês do síndico:
 2. **Leituras**: digita a leitura atual de água e gás de cada apartamento.
 3. **Cobrança**: confere a taxa, os percentuais e os preços do m³ (a água pode ser calculada pela conta da Copasa dos aptos) e lança cobranças avulsas (multa, reembolso).
 4. **Despesas**: lança cada conta com a situação **Paga** (e a data em que saiu do banco) ou **A pagar**, e marca as que saem do fundo de reserva. O visto na lista marca como paga hoje; para uma conta paga em outra data, edite com o lápis.
-5. **Pagamentos**: registra quanto cada apartamento pagou (o que entrou no banco).
-6. **Painel**: digita o saldo do extrato e vê se bateu. Fecha o mês.
+5. **Pagamentos**: registra quanto cada apartamento pagou da cota **deste mês**, mesmo que o dinheiro entre no banco depois.
+6. **Painel**: digita o saldo do extrato e vê se bateu. Fecha o mês: o saldo final fica nele e vira a abertura do mês seguinte.
 
 ## Regras de cálculo
 
@@ -40,7 +40,7 @@ As partes são somadas sem arredondar e só o total de cada apartamento é arred
 
 **Linha do condomínio:** primeira linha da composição da cota, com a parte da conta de água que os apartamentos não pagam (áreas comuns): despesas da categoria **Água** menos a água cobrada dos apartamentos. Só aparece quando o mês tem despesa de Água lançada, e não entra no total dos apartamentos.
 
-**Saldo de cada apartamento:** a pagar no mês = saldo anterior + cota do mês. O que não for pago passa para o mês seguinte; pagamento a mais vira crédito. Pagamento atrasado é lançado no mês em que entrou no banco, sem reabrir o mês antigo.
+**Saldo de cada apartamento:** a pagar no mês = saldo anterior + cota do mês. O que não for pago passa para o mês seguinte; pagamento a mais vira crédito. A cota de cada mês é lançada na aba Pagamentos **desse mês**, mesmo que o dinheiro entre no banco depois: o dinheiro que entra paga as despesas daquele mês, e o saldo final fica nele (por exemplo, as cotas de outubro recebidas em novembro são lançadas em outubro, e outubro fecha com o saldo do banco). Isso vale enquanto o mês está aberto. Depois de fechado, o que faltar receber passa para o mês seguinte como saldo do apartamento, e o pagamento é lançado no mês em que entrar.
 
 **Caixa:** saldo do mês = saldo anterior + recebido − despesas. O primeiro saldo anterior é o "Saldo no banco" com a sua data (aba Cadastro); depois, o fechamento de um mês é a abertura do seguinte. Ao informar o extrato, o painel mostra a diferença.
 
