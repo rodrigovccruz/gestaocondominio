@@ -11,6 +11,7 @@ import {
 } from "@/components/condo/condo-ui";
 import {
   CashLines,
+  ForecastLines,
   QuotaTable,
   ChargeRule,
 } from "@/components/condo/quota-table";
@@ -131,6 +132,10 @@ function BoardContent({
 
       <Panel title="Caixa do condomínio">
         <CashLines cash={month.cash} />
+      </Panel>
+
+      <Panel title="Previsão do fim do mês">
+        <ForecastLines cash={month.cash} />
       </Panel>
     </>
   );
