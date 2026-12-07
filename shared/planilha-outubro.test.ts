@@ -287,7 +287,7 @@ describe("saldo inicial com data e despesas pagas", () => {
     expect(after.projectedCents).toBe(before.projectedCents);
   });
 
-  it("despesa de outubro paga em novembro sai do caixa de novembro", () => {
+  it("despesa de outubro paga em novembro debita em outubro, e novembro abre com o mesmo saldo", () => {
     const oct = state.months[0];
     const nov = newMonth(state, "2026-11", "nov");
     const paidInNov: CondoState = {
@@ -303,24 +303,58 @@ describe("saldo inicial com data e despesas pagas", () => {
       ],
     };
     const [r1, r2] = buildReports(paidInNov);
-    expect(r1.cash.expensesCents).toBe(514215 - 43893);
-    expect(r2.cash.expensesCents).toBe(43893);
-    expect(r2.cash.closingCents).toBe(r2.cash.openingCents - 43893);
+    // A conta paga em novembro é de outubro: sai do caixa de outubro.
+    expect(r1.cash.expensesCents).toBe(514215);
+    expect(r2.cash.expensesCents).toBe(0);
+    // Novembro abre com o fechamento de outubro, que já inclui a despesa.
+    expect(r2.cash.openingCents).toBe(r1.cash.closingCents);
+    expect(r2.cash.closingCents).toBe(r1.cash.closingCents);
   });
 
-  it("pago depois do último mês criado conta no último mês", () => {
-    const m = state.months[0];
-    const late: CondoState = {
+  it("com novembro criado, a conta corrente de outubro continua batendo com o banco", () => {
+    // O caso real: saldo de 31/10, cotas de outubro recebidas e despesas de
+    // outubro pagas em 10/11. Nada disso pode mudar o saldo por existir novembro.
+    const oct = state.months[0];
+    const comPagamentos = (months: CondoState["months"]) => ({
       ...state,
+      openingBalanceCents: 313964,
+      openingDate: "2026-10-31",
+      openingReserveCents: 0,
+      months,
+    });
+    const octPago = {
+      ...oct,
+      payments: calculateQuotas(oct, state.units).quotas.map(q => ({
+        unitId: q.unitId,
+        amountCents: q.totalCents,
+      })),
+      expenses: oct.expenses.map(e => ({ ...e, paidOn: "2026-11-10" })),
+    };
+    const sozinho = buildReports(comPagamentos([octPago]))[0].cash;
+    const [r1, r2] = buildReports(
+      comPagamentos([octPago, newMonth(state, "2026-11", "nov")])
+    );
+    expect(r1.cash.closingCents).toBe(sozinho.closingCents);
+    expect(r1.cash.closingCents).toBe(313964 + 580784 - 514215); // R$ 3.795,33
+    expect(r2.cash.openingCents).toBe(r1.cash.closingCents);
+    expect(r2.cash.closingCents).toBe(r1.cash.closingCents);
+  });
+
+  it("despesa paga até a data do saldo inicial não debita em nenhum mês", () => {
+    const m = state.months[0];
+    const jaNoSaldo: CondoState = {
+      ...state,
+      openingDate: "2026-10-31",
       months: [
         {
           ...m,
-          expenses: m.expenses.map((e, i) =>
-            i === 0 ? { ...e, paidOn: "2026-12-20" } : e
-          ),
+          expenses: m.expenses.map(e => ({ ...e, paidOn: "2026-10-15" })),
         },
+        newMonth(state, "2026-11", "nov"),
       ],
     };
-    expect(buildReports(late)[0].cash.expensesCents).toBe(514215);
+    const [r1, r2] = buildReports(jaNoSaldo);
+    expect(r1.cash.expensesCents).toBe(0);
+    expect(r2.cash.expensesCents).toBe(0);
   });
 });
