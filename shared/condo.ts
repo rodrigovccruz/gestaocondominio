@@ -39,15 +39,16 @@ export const readingSchema = z
   .object({
     unitId: id,
     waterPrevious: reading,
-    waterCurrent: reading,
+    /** null = leitura ainda não digitada (o mês novo nasce assim, para forçar a digitação). */
+    waterCurrent: reading.nullable(),
     gasPrevious: reading,
-    gasCurrent: reading,
+    gasCurrent: reading.nullable(),
   })
-  .refine(r => r.waterCurrent >= r.waterPrevious, {
+  .refine(r => r.waterCurrent === null || r.waterCurrent >= r.waterPrevious, {
     message: "A leitura atual de água não pode ser menor que a anterior.",
     path: ["waterCurrent"],
   })
-  .refine(r => r.gasCurrent >= r.gasPrevious, {
+  .refine(r => r.gasCurrent === null || r.gasCurrent >= r.gasPrevious, {
     message: "A leitura atual de gás não pode ser menor que a anterior.",
     path: ["gasCurrent"],
   });
@@ -167,6 +168,18 @@ const baseStateSchema = z
 
     const unitIds = new Set(state.units.map(u => u.id));
     state.months.forEach((month, i) => {
+      if (
+        month.status === "closed" &&
+        month.readings.some(
+          r => r.waterCurrent === null || r.gasCurrent === null
+        )
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["months", i, "readings"],
+          message:
+            "Só dá para fechar o mês com todas as leituras atuais digitadas.",
+        });
       const readingIds = month.readings.map(r => r.unitId);
       const paymentIds = month.payments.map(p => p.unitId);
       if (duplicated(readingIds))
