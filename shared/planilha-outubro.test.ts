@@ -231,6 +231,26 @@ describe("tarifas vigentes no cadastro", () => {
     expect(nov.feeCents).toBe(35662);
   });
 
+  it("leitura atual do mês novo nasce vazia, conta consumo zero e impede fechar", () => {
+    const nov = newMonth(state, "2026-11", "nov");
+    expect(
+      nov.readings.every(r => r.waterCurrent === null && r.gasCurrent === null)
+    ).toBe(true);
+    const aberto = { ...state, months: [...state.months, nov] };
+    expect(condoStateSchema.safeParse(aberto).success).toBe(true);
+    const [novReport] = buildReports(aberto).filter(
+      r => r.month.competence === "2026-11"
+    );
+    expect(
+      novReport.quotas.every(q => q.waterCents === 0 && q.gasCents === 0)
+    ).toBe(true);
+    const fechado = {
+      ...aberto,
+      months: [...state.months, { ...nov, status: "closed" as const }],
+    };
+    expect(condoStateSchema.safeParse(fechado).success).toBe(false);
+  });
+
   it("sem tarifas cadastradas, o mês novo copia o mês anterior", () => {
     const nov = newMonth(state, "2026-11", "nov");
     expect(nov.feeCents).toBe(35662);

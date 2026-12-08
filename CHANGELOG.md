@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08: leitura atual nasce vazia
+
+Ao criar um mês, a leitura **atual** de água e gás não copia mais a anterior: nasce vazia, para forçar a digitação. Enquanto vazia, o consumo conta zero, a aba Leituras avisa quais apartamentos faltam e o mês **não pode ser fechado**. Meses já criados não mudam. Sem migração de banco: a leitura atual passou a aceitar vazio no JSON.
+
 ## 2026-12-08: pontos de restauração no banco
 
 Novo quadro **Pontos de restauração** na aba Cadastro: guarda uma cópia nomeada (a tag) do estado do condomínio na nova tabela `condo_snapshots` e permite restaurar. Antes de restaurar, o app guarda o estado atual em um ponto `antes-de-restaurar-...` para dar para desfazer. Só o síndico logado acessa. Migração `0001_pontos_de_restauracao` (só cria a tabela; não altera nada que existe).

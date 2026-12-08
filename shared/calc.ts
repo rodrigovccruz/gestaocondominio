@@ -95,8 +95,9 @@ export function calculateQuotas(
 
   const quotas = readings.map(r => {
     const exempt = unitOf.get(r.unitId)?.exempt ?? false;
-    const waterMilli = r.waterCurrent - r.waterPrevious;
-    const gasMilli = r.gasCurrent - r.gasPrevious;
+    // Leitura atual ainda não digitada conta como consumo zero.
+    const waterMilli = (r.waterCurrent ?? r.waterPrevious) - r.waterPrevious;
+    const gasMilli = (r.gasCurrent ?? r.gasPrevious) - r.gasPrevious;
     const extraCents = month.extraCharges
       .filter(e => e.unitId === r.unitId)
       .reduce((sum, e) => sum + e.amountCents, 0);
@@ -347,6 +348,8 @@ const hasTariffs = (t: Tariffs) => Object.values(t).some(v => v > 0);
 
 /**
  * Leitura anterior do novo mês = leitura atual do mês anterior.
+ * A leitura atual nasce vazia (null) para forçar a digitação; enquanto vazia, o consumo é zero
+ * e o mês não pode ser fechado.
  * Taxa, percentuais e preços do m³ vêm das tarifas vigentes (Cadastro);
  * sem tarifas cadastradas, vêm do mês anterior. O mês guarda a cópia.
  */
@@ -379,10 +382,10 @@ export function newMonth(
         const last = prior.get(u.id);
         return {
           unitId: u.id,
-          waterPrevious: last?.waterCurrent ?? 0,
-          waterCurrent: last?.waterCurrent ?? 0,
-          gasPrevious: last?.gasCurrent ?? 0,
-          gasCurrent: last?.gasCurrent ?? 0,
+          waterPrevious: last?.waterCurrent ?? last?.waterPrevious ?? 0,
+          waterCurrent: null,
+          gasPrevious: last?.gasCurrent ?? last?.gasPrevious ?? 0,
+          gasCurrent: null,
         };
       }),
     expenses: [],

@@ -409,7 +409,7 @@ function CobrancaTab({
     units.filter(u => month.readings.some(r => r.unitId === u.id))
   );
   const waterMilli = month.readings.reduce(
-    (sum, r) => sum + r.waterCurrent - r.waterPrevious,
+    (sum, r) => sum + (r.waterCurrent ?? r.waterPrevious) - r.waterPrevious,
     0
   );
 
@@ -913,9 +913,9 @@ function LeiturasTab({
         r.unitId,
         {
           wp: readingInput(r.waterPrevious),
-          wc: readingInput(r.waterCurrent),
+          wc: r.waterCurrent === null ? "" : readingInput(r.waterCurrent),
           gp: readingInput(r.gasPrevious),
-          gc: readingInput(r.gasCurrent),
+          gc: r.gasCurrent === null ? "" : readingInput(r.gasCurrent),
         },
       ])
     )
@@ -923,6 +923,9 @@ function LeiturasTab({
   const missing = units.filter(
     u => u.active && !month.readings.some(r => r.unitId === u.id)
   );
+  const pending = ordered
+    .filter(r => !drafts[r.unitId].wc.trim() || !drafts[r.unitId].gc.trim())
+    .map(r => numberOf.get(r.unitId) ?? "?");
 
   const set = (unitId: string, field: keyof ReadingDraft, value: string) =>
     setDrafts(current => ({
@@ -935,12 +938,21 @@ function LeiturasTab({
     for (const r of ordered) {
       const d = drafts[r.unitId];
       const apt = numberOf.get(r.unitId) ?? "?";
-      const values = [d.wp, d.wc, d.gp, d.gc].map(parseReadingInput);
-      if (values.some(v => v === null))
+      const waterPrevious = parseReadingInput(d.wp);
+      const gasPrevious = parseReadingInput(d.gp);
+      const waterCurrent = d.wc.trim() ? parseReadingInput(d.wc) : null;
+      const gasCurrent = d.gc.trim() ? parseReadingInput(d.gc) : null;
+      if (
+        waterPrevious === null ||
+        gasPrevious === null ||
+        (d.wc.trim() && waterCurrent === null) ||
+        (d.gc.trim() && gasCurrent === null)
+      )
         return void toast.error(`Leitura inválida no apto ${apt}.`);
-      const [waterPrevious, waterCurrent, gasPrevious, gasCurrent] =
-        values as number[];
-      if (waterCurrent < waterPrevious || gasCurrent < gasPrevious)
+      if (
+        (waterCurrent !== null && waterCurrent < waterPrevious) ||
+        (gasCurrent !== null && gasCurrent < gasPrevious)
+      )
         return void toast.error(
           `Apto ${apt}: a leitura atual não pode ser menor que a anterior.`
         );
@@ -1017,8 +1029,15 @@ function LeiturasTab({
         </table>
       </div>
       <p className="muted small">
-        A leitura anterior já vem do mês passado. Digite só a atual.
+        A leitura anterior já vem do mês passado. A atual nasce vazia: digite
+        todas, mesmo as que não mudaram. Com leitura vazia o consumo conta zero
+        e o mês não fecha.
       </p>
+      {!locked && pending.length > 0 ? (
+        <Notice tone="warn">
+          Faltam leituras atuais: {pending.join(", ")}.
+        </Notice>
+      ) : null}
       {missing.length > 0 && !locked ? (
         <Notice tone="warn">
           Fora deste mês: {missing.map(u => u.number).join(", ")}.{" "}
@@ -1031,9 +1050,9 @@ function LeiturasTab({
                 ...missing.map(u => ({
                   unitId: u.id,
                   waterPrevious: 0,
-                  waterCurrent: 0,
+                  waterCurrent: null,
                   gasPrevious: 0,
-                  gasCurrent: 0,
+                  gasCurrent: null,
                 })),
               ])
             }
