@@ -1151,6 +1151,116 @@ function PagamentosTab({
   );
 }
 
+/* ---------- Pontos de restauração ---------- */
+
+const snapshotDate = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+function SnapshotsPanel({ onRestored }: { onRestored: () => Promise<void> }) {
+  const utils = trpc.useUtils();
+  const list = trpc.snapshot.list.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
+  const create = trpc.snapshot.create.useMutation();
+  const restore = trpc.snapshot.restore.useMutation();
+  const [tag, setTag] = useState("");
+  const busy = create.isPending || restore.isPending;
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      const made = await create.mutateAsync({ tag: tag.trim() });
+      toast.success(`Ponto "${made.tag}" criado.`);
+      setTag("");
+      await utils.snapshot.list.invalidate();
+    } catch (error) {
+      toast.error(parseApiError(error));
+    }
+  };
+
+  const restoreTo = async (name: string) => {
+    if (
+      !window.confirm(
+        `Restaurar "${name}"?\n\nO que foi lançado depois deste ponto sai do app. O estado de agora é guardado antes, em um ponto "antes-de-restaurar", para dar para desfazer.`
+      )
+    )
+      return;
+    try {
+      const done = await restore.mutateAsync({ tag: name });
+      toast.success(
+        `Restaurado: "${name}". Estado anterior guardado em "${done.backupTag}".`
+      );
+      await utils.snapshot.list.invalidate();
+      await onRestored();
+    } catch (error) {
+      toast.error(parseApiError(error));
+    }
+  };
+
+  return (
+    <Panel title="Pontos de restauração">
+      <form className="form-row" onSubmit={event => void submit(event)}>
+        <label className="field grow">
+          <span>Nome do ponto</span>
+          <input
+            className="input"
+            value={tag}
+            maxLength={80}
+            placeholder="Ex.: 2026-12-08-outubro-fechado"
+            autoCapitalize="none"
+            spellCheck={false}
+            onChange={event => setTag(event.target.value)}
+          />
+        </label>
+        <Button type="submit" disabled={busy || tag.trim().length < 3}>
+          <Plus size={16} /> Criar ponto
+        </Button>
+      </form>
+      <p className="muted small">
+        Guarda uma cópia do cadastro, das tarifas e de todos os meses, como
+        estão agora. Sem espaços no nome. Não guarda a senha do síndico.
+      </p>
+      {list.isLoading ? (
+        <p className="muted">Carregando…</p>
+      ) : list.data?.length ? (
+        <ul className="snap-list">
+          {list.data.map(item => (
+            <li className="snap-item" key={item.tag}>
+              <div className="snap-main">
+                <strong>{item.tag}</strong>
+                <small>
+                  {snapshotDate.format(new Date(item.createdAt))} · revisão{" "}
+                  {item.revision} ·{" "}
+                  {item.months
+                    .map(
+                      m =>
+                        `${m.competence} ${m.status === "closed" ? "fechado" : "aberto"}`
+                    )
+                    .join(", ") || "sem meses"}
+                </small>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                aria-label={`Restaurar ${item.tag}`}
+                onClick={() => void restoreTo(item.tag)}
+              >
+                Restaurar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Nenhum ponto de restauração ainda.</p>
+      )}
+    </Panel>
+  );
+}
+
 /* ---------- Cadastro ---------- */
 
 type UnitDraft = {
@@ -1164,9 +1274,11 @@ type UnitDraft = {
 function CadastroTab({
   state,
   onSave,
+  onRestored,
 }: {
   state: CondoState;
   onSave: (next: CondoState) => Promise<boolean>;
+  onRestored: () => Promise<void>;
 }) {
   const [name, setName] = useState(state.name);
   const [opening, setOpening] = useState(moneyInput(state.openingBalanceCents));
@@ -1410,6 +1522,8 @@ function CadastroTab({
       <div>
         <Button onClick={save}>Salvar cadastro</Button>
       </div>
+
+      <SnapshotsPanel onRestored={onRestored} />
     </>
   );
 }
@@ -1643,6 +1757,10 @@ function Workspace({
             key={saved.revision}
             state={state}
             onSave={next => commit(next, "Cadastro salvo.")}
+            onRestored={async () => {
+              const fresh = await refetch();
+              if (fresh) setSaved(fresh);
+            }}
           />
         ) : !report || !month ? (
           <Panel>

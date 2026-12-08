@@ -89,19 +89,27 @@ O banco é um Postgres criado dentro da própria Vercel (Neon).
 
 O build (`pnpm build:vercel`, definido no `vercel.json`) gera `.vercel/output`: o site em `static/` e a API numa função Node em `functions/api.func`.
 
-## Backup e virada de produção
+## Pontos de restauração (tags no banco)
 
-`BACKUP_BANCO_AAAA-MM-DD.md` guarda o estado do condomínio de um dia como **script SQL de restauração**, com a conferência para rodar depois. O script **substitui todo o estado do condomínio** (cadastro, tarifas e meses) pelo do arquivo e sobe a revisão, para uma aba aberta do síndico não gravar por cima. Não restaura a senha nem as sessões. Rode só no banco de produção, pelo SQL Editor do Neon (Vercel, aba Storage) ou pelo `psql`.
+Na aba **Cadastro**, o quadro **Pontos de restauração** guarda uma cópia nomeada do estado do condomínio (cadastro, tarifas e todos os meses) na tabela `condo_snapshots`, no mesmo banco.
 
-Para tirar um backup novo: no SQL Editor, `SELECT revision, state FROM condo_states;`, e troque a revisão e o JSON no script do arquivo.
+1. **Criar ponto:** dê um nome sem espaços (ex.: `2026-12-08-outubro-fechado`). Nome repetido é recusado; um ponto nunca é sobrescrito.
+2. **Restaurar:** volta o condomínio ao estado do ponto. Antes, o app guarda o estado de agora em um ponto novo, `antes-de-restaurar-AAAAMMDD-HHMMSS-mmm`, então dá para desfazer restaurando esse. A revisão sobe em 1, e uma aba aberta do síndico precisa recarregar antes de gravar.
+3. Só o síndico logado lista, cria ou restaura. Os pontos não guardam a senha nem as sessões.
+4. Pontos criados com um formato antigo do estado são lidos com os valores padrão (`shared/upgrade.ts` e os defaults do modelo).
 
-Checklist da virada:
+Se o app não abrir, dá para restaurar pelo SQL Editor do Neon:
 
-1. Tire um backup novo antes de restaurar, se houver lançamentos que valha guardar.
-2. Rode o script no banco de produção e a conferência do arquivo.
-3. Peça para quem estiver com `/sindico` aberto recarregar a página.
-4. Confira o quadro público e compare a conta corrente com o extrato do banco.
-5. Troque a senha do síndico na Vercel (Production e Preview) e faça um Redeploy.
+```sql
+SELECT tag, revision, "createdAt" FROM condo_snapshots ORDER BY "createdAt" DESC;
+
+UPDATE condo_states
+SET state = (SELECT state FROM condo_snapshots WHERE tag = 'NOME_DO_PONTO'),
+    revision = revision + 1,
+    "updatedAt" = now();
+```
+
+O ponto fica **no mesmo banco**: não protege se o banco inteiro for perdido. Crie um ponto antes de fechar cada mês e antes de qualquer mudança grande. O Neon também mantém um histórico do banco que dá para consultar pelo painel da Vercel (aba Storage).
 
 ## Código
 
@@ -114,6 +122,7 @@ Checklist da virada:
 | `server/condo.ts`                      | Ler e salvar o estado (com controle de revisão) |
 | `server/publicDashboard.ts`            | O que o quadro público pode mostrar             |
 | `server/syndic-auth.ts`                | Login, sessão e limite de tentativas do síndico |
+| `server/snapshots.ts`                  | Pontos de restauração: criar, listar, restaurar |
 | `server/bootstrap.ts`                  | Migrações e criação do condomínio em banco novo |
 | `server/vercel.ts`                     | Função da Vercel (API)                          |
 | `client/src/pages/PublicDashboard.tsx` | Quadro dos moradores                            |
@@ -123,4 +132,4 @@ Checklist da virada:
 
 O estado inteiro do condomínio é um JSON numa linha de `condo_states`. Dinheiro em centavos inteiros, leituras em milésimos de m³.
 
-O banco tem quatro tabelas: `users` (o síndico), `condo_states`, `syndic_sessions` e `syndic_login_rate_limits`. As migrações estão em `drizzle/`.
+O banco tem cinco tabelas: `users` (o síndico), `condo_states`, `condo_snapshots` (os pontos de restauração), `syndic_sessions` e `syndic_login_rate_limits`. As migrações estão em `drizzle/`.

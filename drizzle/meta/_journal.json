@@ -8,6 +8,13 @@
       "when": 1794084232242,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796768031312,
+      "tag": "0001_pontos_de_restauracao",
+      "breakpoints": true
     }
   ]
 }
