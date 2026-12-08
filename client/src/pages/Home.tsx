@@ -16,6 +16,12 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import {
   EXPENSE_CATEGORIES,
+  EXPENSE_KINDS,
+  EXPENSE_KIND_LABEL,
+  defaultKind,
+  expenseKind,
+  kindTotals,
+  type ExpenseKind,
   type CondoState,
   type Expense,
   type ExpenseCategory,
@@ -657,6 +663,7 @@ function DespesasTab({
   const [editing, setEditing] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ExpenseCategory>("Água");
+  const [kind, setKind] = useState<ExpenseKind>(defaultKind("Água"));
   const [amount, setAmount] = useState("");
   const [fromReserve, setFromReserve] = useState(false);
   const [paid, setPaid] = useState(false);
@@ -680,6 +687,7 @@ function DespesasTab({
       id: editing ?? createId("desp"),
       description: description.trim(),
       category,
+      kind,
       amountCents,
       fromReserve,
       paid,
@@ -700,6 +708,7 @@ function DespesasTab({
     setEditing(e.id);
     setDescription(e.description);
     setCategory(e.category);
+    setKind(expenseKind(e));
     setAmount(moneyInput(e.amountCents));
     setFromReserve(e.fromReserve);
     setPaid(e.paid);
@@ -720,6 +729,7 @@ function DespesasTab({
     );
   };
   const total = month.expenses.reduce((sum, e) => sum + e.amountCents, 0);
+  const byKind = kindTotals(month.expenses);
 
   return (
     <>
@@ -741,13 +751,29 @@ function DespesasTab({
               <select
                 className="input"
                 value={category}
-                onChange={event =>
-                  setCategory(event.target.value as ExpenseCategory)
-                }
+                onChange={event => {
+                  const next = event.target.value as ExpenseCategory;
+                  setCategory(next);
+                  setKind(defaultKind(next));
+                }}
               >
                 {EXPENSE_CATEGORIES.map(c => (
                   <option key={c} value={c}>
                     {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Tipo</span>
+              <select
+                className="input"
+                value={kind}
+                onChange={event => setKind(event.target.value as ExpenseKind)}
+              >
+                {EXPENSE_KINDS.map(k => (
+                  <option key={k} value={k}>
+                    {EXPENSE_KIND_LABEL[k]}
                   </option>
                 ))}
               </select>
@@ -819,7 +845,7 @@ function DespesasTab({
                     <td>
                       {e.description}
                       <small>
-                        {e.category}
+                        {e.category} · {EXPENSE_KIND_LABEL[expenseKind(e)]}
                         {e.fromReserve ? " · fundo de reserva" : ""}
                       </small>
                       {e.paid ? (
@@ -868,6 +894,16 @@ function DespesasTab({
                 ))}
               </tbody>
               <tfoot>
+                <tr>
+                  <td>Fixas</td>
+                  <td className="num">{formatMoney(byKind.fixa)}</td>
+                  {!locked ? <td /> : null}
+                </tr>
+                <tr>
+                  <td>Eventuais</td>
+                  <td className="num">{formatMoney(byKind.eventual)}</td>
+                  {!locked ? <td /> : null}
+                </tr>
                 <tr>
                   <td>Total</td>
                   <td className="num">{formatMoney(total)}</td>

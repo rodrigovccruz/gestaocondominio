@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { EXPENSE_CATEGORIES, type CondoState } from "@shared/condo";
+import {
+  EXPENSE_CATEGORIES,
+  expenseKind,
+  kindTotals,
+  type CondoState,
+} from "@shared/condo";
 import { buildReports } from "@shared/calc";
 import type { PublicDashboard } from "@shared/public-dashboard";
 import {
@@ -42,11 +47,13 @@ export function toPublicDashboard(
         id: e.id,
         description: e.description,
         category: e.category,
+        kind: expenseKind(e),
         amountCents: e.amountCents,
         fromReserve: e.fromReserve,
         paid: e.paid,
         paidOn: e.paidOn,
       })),
+      kinds: kindTotals(month.expenses),
       categories: EXPENSE_CATEGORIES.map(category => ({
         category,
         amountCents: month.expenses

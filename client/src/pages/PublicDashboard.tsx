@@ -19,6 +19,7 @@ import { BuildingBoard } from "@/components/condo/building-board";
 import { formatDate } from "@/components/condo/condo-utils";
 import { trpc } from "@/lib/trpc";
 import { formatMoney, formatMonth } from "@shared/calc";
+import { EXPENSE_KIND_LABEL } from "@shared/condo";
 import type { PublicDashboard as Board } from "@shared/public-dashboard";
 
 function BoardContent({
@@ -98,7 +99,7 @@ function BoardContent({
                     <td>
                       {e.description}
                       <small>
-                        {e.category}
+                        {e.category} · {EXPENSE_KIND_LABEL[e.kind]}
                         {e.fromReserve ? " · fundo de reserva" : ""}
                       </small>
                       {e.paid ? (
@@ -116,6 +117,14 @@ function BoardContent({
                 ))}
               </tbody>
               <tfoot>
+                <tr>
+                  <td>Fixas</td>
+                  <td className="num">{formatMoney(month.kinds.fixa)}</td>
+                </tr>
+                <tr>
+                  <td>Eventuais</td>
+                  <td className="num">{formatMoney(month.kinds.eventual)}</td>
+                </tr>
                 <tr>
                   <td>Total</td>
                   <td className="num">

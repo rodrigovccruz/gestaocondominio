@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08: despesas fixas e eventuais
+
+Cada despesa ganhou o **tipo** fixa ou eventual. A categoria sugere o tipo (manutenção e outros são eventuais, o resto fixa) e dá para trocar. As despesas já lançadas, sem tipo, usam a sugestão da categoria. O painel do síndico e o quadro dos moradores mostram os subtotais de fixas e eventuais. O tipo não altera cota, caixa nem previsão. Sem migração de banco.
+
 ## 2026-12-08: leitura atual nasce vazia
 
 Ao criar um mês, a leitura **atual** de água e gás não copia mais a anterior: nasce vazia, para forçar a digitação. Enquanto vazia, o consumo conta zero, a aba Leituras avisa quais apartamentos faltam e o mês **não pode ser fechado**. Meses já criados não mudam. Sem migração de banco: a leitura atual passou a aceitar vazio no JSON.

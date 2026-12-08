@@ -5,7 +5,7 @@ import {
   newMonth,
   tariffFeeCents,
 } from "./calc";
-import { condoStateSchema, type CondoState } from "./condo";
+import { condoStateSchema, kindTotals, type CondoState } from "./condo";
 
 /** Outubro/2026 da planilha do condomínio (revisada), para conferir o cálculo. */
 const rows = [
@@ -376,5 +376,15 @@ describe("saldo inicial com data e despesas pagas", () => {
     const [r1, r2] = buildReports(jaNoSaldo);
     expect(r1.cash.expensesCents).toBe(0);
     expect(r2.cash.expensesCents).toBe(0);
+  });
+
+  it("despesas fixas e eventuais: tipo explícito vale; sem tipo, a categoria sugere", () => {
+    const totals = kindTotals([
+      { category: "Água", amountCents: 1000 },
+      { category: "Manutenção", amountCents: 400 },
+      { category: "Manutenção", kind: "fixa", amountCents: 300 },
+      { category: "Limpeza", kind: "eventual", amountCents: 50 },
+    ]);
+    expect(totals).toEqual({ fixa: 1300, eventual: 450 });
   });
 });
