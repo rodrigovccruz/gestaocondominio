@@ -10,4 +10,4 @@
 8. Produção e teste usam bancos separados. O ambiente de teste só abre para quem está logado na Vercel.
 
 Encontrou um problema? Abra uma issue sem detalhes sensíveis ou fale direto com o mantenedor.
-8. As notas das despesas (`condo_receipts`) são enviadas só pelo síndico logado, têm o tipo conferido pelo conteúdo e limite de 2,5 MB, e saem por `/api/receipt/:id`: o síndico vê as dele; o público só vê as de mês fechado. Nota pode ter CNPJ, endereço e CPF: não anexe documento com dado que não deva ficar visível aos moradores.
+8. As notas das despesas (`condo_receipts`) são enviadas só pelo síndico logado, têm o tipo conferido pelo conteúdo e PDF até 1 MB, e saem por `/api/receipt/:id`: o síndico vê as dele; o público só vê as de mês fechado. Nota pode ter CNPJ, endereço e CPF: não anexe documento com dado que não deva ficar visível aos moradores.

@@ -9,6 +9,8 @@ import { router, syndicProcedure } from "./_core/trpc";
 
 /** Limite por arquivo. O app reduz as fotos antes de enviar. */
 export const RECEIPT_MAX_BYTES = 2_500_000;
+/** PDF não é reduzido pelo app, então o limite é menor. */
+export const RECEIPT_MAX_PDF_BYTES = 1_000_000;
 
 export const receiptUploadInputSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -60,6 +62,11 @@ export async function uploadReceipt(
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "Envie uma foto (JPG, PNG, WebP) ou um PDF.",
+    });
+  if (mime === "application/pdf" && buf.length > RECEIPT_MAX_PDF_BYTES)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "O PDF passa de 1 MB. Envie uma foto da nota.",
     });
   const db = await requireDb();
   const [row] = await db

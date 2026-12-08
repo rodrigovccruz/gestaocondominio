@@ -3,6 +3,8 @@ import { condoStateSchema } from "../shared/condo";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import {
+  RECEIPT_MAX_BYTES,
+  RECEIPT_MAX_PDF_BYTES,
   detectReceiptMime,
   receiptPlacement,
   receiptUploadInputSchema,
@@ -32,6 +34,10 @@ describe("nota da despesa", () => {
       detectReceiptMime(Buffer.from("<script>alert(1)</script>"))
     ).toBeNull();
     expect(detectReceiptMime(Buffer.from("MZ executavel"))).toBeNull();
+  });
+
+  it("o limite do PDF é menor que o da foto", () => {
+    expect(RECEIPT_MAX_PDF_BYTES).toBeLessThan(RECEIPT_MAX_BYTES);
   });
 
   it("limpa o nome do arquivo", () => {

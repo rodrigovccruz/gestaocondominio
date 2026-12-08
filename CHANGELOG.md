@@ -2,7 +2,7 @@
 
 ## 2026-12-08: notas das despesas no banco e prestação de contas
 
-Cada despesa aceita uma **nota** (foto ou PDF) enviada pela tela de Despesas. A foto é reduzida no aparelho e o arquivo é guardado no banco, na nova tabela `condo_receipts` (migração `0002_notas_das_despesas`, só cria a tabela). O tipo do arquivo é conferido pelo conteúdo no servidor; limite de 2,5 MB. O síndico abre a nota pelo link **Ver nota**. No quadro dos moradores, o mês **fechado** ganhou o link **Prestação de contas**, que lista cada despesa com descrição, categoria, data de pagamento, valor e a nota. Com o mês aberto a nota só aparece para o síndico, e nota de mês fechado não pode ser removida.
+Cada despesa aceita uma **nota** (foto ou PDF) enviada pela tela de Despesas. A foto é reduzida no aparelho e o arquivo é guardado no banco, na nova tabela `condo_receipts` (migração `0002_notas_das_despesas`, só cria a tabela). O tipo do arquivo é conferido pelo conteúdo no servidor; PDF até 1 MB. O síndico abre a nota pelo link **Ver nota**. No quadro dos moradores, o mês **fechado** ganhou o link **Prestação de contas**, que lista cada despesa com descrição, categoria, data de pagamento, valor e a nota. Com o mês aberto a nota só aparece para o síndico, e nota de mês fechado não pode ser removida.
 
 ## 2026-12-08: despesas fixas e eventuais
 

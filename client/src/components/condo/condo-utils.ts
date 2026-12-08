@@ -116,6 +116,7 @@ export function parseApiError(error: unknown) {
 }
 
 const RECEIPT_MAX_BYTES = 2_500_000;
+const RECEIPT_MAX_PDF_BYTES = 1_000_000;
 const RECEIPT_MAX_SIDE = 1600;
 
 const toBase64 = (bytes: Uint8Array) => {
@@ -127,16 +128,14 @@ const toBase64 = (bytes: Uint8Array) => {
 
 /**
  * Prepara a nota para enviar: foto é reduzida (lado maior 1600 px, JPEG) para
- * ocupar pouco espaço no banco; PDF vai como está, até 2,5 MB.
+ * ocupar pouco espaço no banco; PDF vai como está, até 1 MB.
  */
 export async function prepareReceipt(
   file: File
 ): Promise<{ name: string; dataBase64: string }> {
   if (file.type === "application/pdf") {
-    if (file.size > RECEIPT_MAX_BYTES)
-      throw new Error(
-        "O PDF passa de 2,5 MB. Reduza o arquivo e tente de novo."
-      );
+    if (file.size > RECEIPT_MAX_PDF_BYTES)
+      throw new Error("O PDF passa de 1 MB. Envie uma foto da nota.");
     return {
       name: file.name,
       dataBase64: toBase64(new Uint8Array(await file.arrayBuffer())),
