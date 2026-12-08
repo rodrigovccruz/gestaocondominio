@@ -156,6 +156,58 @@ describe("quadro público", () => {
       expect(serialized).not.toContain(hidden);
   });
 
+  it("o link da nota só vai ao quadro público com o mês fechado", () => {
+    const state = fixtureState();
+    const comNota = (status: "open" | "closed") => ({
+      ...state,
+      months: state.months.map((m, i) =>
+        i === 0
+          ? {
+              ...m,
+              status,
+              expenses: [
+                {
+                  id: "d1",
+                  description: "Conta",
+                  category: "Água" as const,
+                  amountCents: 100,
+                  fromReserve: false,
+                  paid: true,
+                  paidOn: null,
+                  receiptUrl: "https://drive.example/nota",
+                },
+              ],
+            }
+          : m
+      ),
+    });
+    const competence = state.months[0].competence;
+    expect(
+      toPublicDashboard(comNota("open"), competence).month?.expenses[0]
+        .receiptUrl
+    ).toBeNull();
+    expect(
+      toPublicDashboard(comNota("closed"), competence).month?.expenses[0]
+        .receiptUrl
+    ).toBe("https://drive.example/nota");
+  });
+
+  it("recusa link de nota que não é https", () => {
+    const state = fixtureState();
+    const expense = {
+      id: "d1",
+      description: "Conta",
+      category: "Água" as const,
+      amountCents: 100,
+      receiptUrl: "javascript:alert(1)",
+    };
+    const bad = {
+      ...state,
+      months: [{ ...state.months[0], expenses: [expense] }],
+    };
+    expect(condoStateSchema.safeParse(bad).success).toBe(false);
+  });
+
   it("retorna mês nulo quando nada foi lançado", () => {
     expect(toPublicDashboard({ ...initialState, name: "Vazio" })).toEqual({
       name: "Vazio",

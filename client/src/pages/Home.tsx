@@ -17,6 +17,7 @@ import { trpc } from "@/lib/trpc";
 import {
   EXPENSE_CATEGORIES,
   EXPENSE_KINDS,
+  RECEIPT_URL_RE,
   EXPENSE_KIND_LABEL,
   defaultKind,
   expenseKind,
@@ -668,6 +669,7 @@ function DespesasTab({
   const [fromReserve, setFromReserve] = useState(false);
   const [paid, setPaid] = useState(false);
   const [paidOn, setPaidOn] = useState(todayDate());
+  const [receiptUrl, setReceiptUrl] = useState("");
 
   const reset = () => {
     setEditing(null);
@@ -676,11 +678,14 @@ function DespesasTab({
     setFromReserve(false);
     setPaid(false);
     setPaidOn(todayDate());
+    setReceiptUrl("");
   };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const amountCents = parseMoneyInput(amount);
     if (!description.trim()) return void toast.error("Informe a descrição.");
+    if (receiptUrl.trim() && !RECEIPT_URL_RE.test(receiptUrl.trim()))
+      return void toast.error("O link da nota deve começar com https://");
     if (amountCents === null || amountCents === 0)
       return void toast.error("Valor inválido.");
     const item: Expense = {
@@ -692,6 +697,7 @@ function DespesasTab({
       fromReserve,
       paid,
       paidOn: paid && paidOn ? paidOn : null,
+      receiptUrl: receiptUrl.trim() || undefined,
     };
     const expenses = editing
       ? month.expenses.map(e => (e.id === editing ? item : e))
@@ -713,6 +719,7 @@ function DespesasTab({
     setFromReserve(e.fromReserve);
     setPaid(e.paid);
     setPaidOn(e.paidOn ?? todayDate());
+    setReceiptUrl(e.receiptUrl ?? "");
   };
   const markPaid = (e: Expense) =>
     void onSaveExpenses(
@@ -810,6 +817,16 @@ function DespesasTab({
                 />
               </label>
             ) : null}
+            <label className="field">
+              <span>Link da nota (opcional)</span>
+              <input
+                className="input"
+                inputMode="url"
+                placeholder="https://drive.google.com/..."
+                value={receiptUrl}
+                onChange={event => setReceiptUrl(event.target.value)}
+              />
+            </label>
             <label className="check">
               <input
                 type="checkbox"
@@ -857,6 +874,16 @@ function DespesasTab({
                       ) : (
                         <Badge tone="open">A pagar</Badge>
                       )}
+                      {e.receiptUrl ? (
+                        <a
+                          className="link"
+                          href={e.receiptUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Ver nota
+                        </a>
+                      ) : null}
                     </td>
                     <td className="num">{formatMoney(e.amountCents)}</td>
                     {!locked ? (

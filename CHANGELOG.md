@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08: link da nota e prestação de contas
+
+Cada despesa ganhou o campo opcional **Link da nota** (só https; o arquivo fica guardado fora do app, por exemplo no Drive) e o link "Ver nota" na lista do síndico. No quadro dos moradores, o mês **fechado** ganhou o link **Prestação de contas**, que lista cada despesa com descrição, categoria, data de pagamento, valor e a nota. Enquanto o mês está aberto, o link da nota não vai ao quadro público. Sem migração de banco.
+
 ## 2026-12-08: despesas fixas e eventuais
 
 Cada despesa ganhou o **tipo** fixa ou eventual. A categoria sugere o tipo (manutenção e outros são eventuais, o resto fixa) e dá para trocar. As despesas já lançadas, sem tipo, usam a sugestão da categoria. O painel do síndico e o quadro dos moradores mostram os subtotais de fixas e eventuais. O tipo não altera cota, caixa nem previsão. Sem migração de banco.

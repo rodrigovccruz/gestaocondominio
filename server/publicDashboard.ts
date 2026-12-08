@@ -52,6 +52,7 @@ export function toPublicDashboard(
         fromReserve: e.fromReserve,
         paid: e.paid,
         paidOn: e.paidOn,
+        receiptUrl: month.status === "closed" ? (e.receiptUrl ?? null) : null,
       })),
       kinds: kindTotals(month.expenses),
       categories: EXPENSE_CATEGORIES.map(category => ({
