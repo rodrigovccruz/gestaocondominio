@@ -82,3 +82,30 @@ export const syndicLoginRateLimits = pgTable("syndic_login_rate_limits", {
 export type SyndicLoginRateLimit = typeof syndicLoginRateLimits.$inferSelect;
 export type InsertSyndicLoginRateLimit =
   typeof syndicLoginRateLimits.$inferInsert;
+
+/**
+ * Pontos de restauração: cópias do estado do condomínio com um nome (a tag).
+ * Servem para voltar a um momento conhecido se algo der errado.
+ */
+export const condoSnapshots = pgTable(
+  "condo_snapshots",
+  {
+    id: serial("id").primaryKey(),
+    ownerId: integer("ownerId")
+      .notNull()
+      .references(() => users.id),
+    tag: varchar("tag", { length: 80 }).notNull(),
+    /** Revisão do estado no momento da cópia. */
+    revision: integer("revision").notNull(),
+    state: jsonb("state").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [
+    uniqueIndex("condo_snapshots_ownerId_tag_unique").on(
+      table.ownerId,
+      table.tag
+    ),
+  ]
+);
+
+export type CondoSnapshot = typeof condoSnapshots.$inferSelect;

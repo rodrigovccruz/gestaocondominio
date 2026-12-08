@@ -678,3 +678,33 @@ select:focus-visible {
     font-size: 15px;
   }
 }
+
+/* Pontos de restauração */
+.snap-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.snap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.snap-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.snap-main strong {
+  overflow-wrap: anywhere;
+}
+.snap-main small {
+  font-size: 12px;
+  color: var(--muted-ink);
+}

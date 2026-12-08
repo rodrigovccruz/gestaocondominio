@@ -11,6 +11,7 @@ import {
   publicDashboardInputSchema,
 } from "./publicDashboard";
 import { condoRouter } from "./condo";
+import { snapshotRouter } from "./snapshots";
 
 export const appRouter = router({
   // Platform health/config routes remain public; project admin access is not.
@@ -33,6 +34,7 @@ export const appRouter = router({
       .query(({ input }) => getPublicDashboard(input?.competence)),
   }),
   condo: condoRouter,
+  snapshot: snapshotRouter,
 });
 
 export type AppRouter = typeof appRouter;

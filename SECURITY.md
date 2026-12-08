@@ -6,6 +6,7 @@
 4. Toda leitura e gravação privada é validada no servidor pela sessão. Nada que venha do navegador define permissão.
 5. O quadro público monta uma lista fechada de campos (`server/publicDashboard.ts`): sem moradores, sem pagamentos por apartamento, sem extrato.
 6. Não versionar `.env`, senhas, tokens ou dados financeiros reais. Exceção, por decisão do mantenedor: `BACKUP_BANCO_*.md`, o backup de restauração do banco, que inclui quais apartamentos pagaram a cota. O repositório é público; não copie esse tipo de dado para outros arquivos.
-7. Produção e teste usam bancos separados. O ambiente de teste só abre para quem está logado na Vercel.
+7. Os pontos de restauração (`condo_snapshots`) guardam o mesmo estado do condomínio, inclusive os pagamentos por apartamento. Listar, criar e restaurar passam pelo login do síndico (`syndicProcedure`); nada disso aparece no quadro público.
+8. Produção e teste usam bancos separados. O ambiente de teste só abre para quem está logado na Vercel.
 
 Encontrou um problema? Abra uma issue sem detalhes sensíveis ou fale direto com o mantenedor.

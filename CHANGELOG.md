@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08: pontos de restauração no banco
+
+Novo quadro **Pontos de restauração** na aba Cadastro: guarda uma cópia nomeada (a tag) do estado do condomínio na nova tabela `condo_snapshots` e permite restaurar. Antes de restaurar, o app guarda o estado atual em um ponto `antes-de-restaurar-...` para dar para desfazer. Só o síndico logado acessa. Migração `0001_pontos_de_restauracao` (só cria a tabela; não altera nada que existe).
+
 ## 2026-12-07: despesa debita no mês em que foi lançada
 
 Com o mês de novembro criado, as contas de outubro pagas em novembro passaram a sair do caixa de novembro, e a conta corrente de outubro ficava acima do banco. Agora a despesa debita no **mês em que foi lançada**, mesmo que paga depois, e o fechamento de outubro bate com o banco. Despesa paga até a data do saldo inicial continua fora do cálculo.
