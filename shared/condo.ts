@@ -16,6 +16,36 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+export const EXPENSE_KINDS = ["fixa", "eventual"] as const;
+export type ExpenseKind = (typeof EXPENSE_KINDS)[number];
+export const EXPENSE_KIND_LABEL: Record<ExpenseKind, string> = {
+  fixa: "Fixa",
+  eventual: "Eventual",
+};
+
+/** Tipo sugerido pela categoria: manutenção e outros costumam ser eventuais. */
+export const defaultKind = (category: ExpenseCategory): ExpenseKind =>
+  category === "Manutenção" || category === "Outros" ? "eventual" : "fixa";
+
+/** Tipo da despesa; as lançadas antes deste campo usam o sugerido pela categoria. */
+export const expenseKind = (e: {
+  category: ExpenseCategory;
+  kind?: ExpenseKind;
+}): ExpenseKind => e.kind ?? defaultKind(e.category);
+
+/** Soma das despesas fixas e das eventuais. */
+export function kindTotals(
+  expenses: {
+    category: ExpenseCategory;
+    kind?: ExpenseKind;
+    amountCents: number;
+  }[]
+) {
+  const totals = { fixa: 0, eventual: 0 };
+  for (const e of expenses) totals[expenseKind(e)] += e.amountCents;
+  return totals;
+}
+
 const id = z.string().min(1).max(80);
 const money = z.number().int().min(0).max(100_000_000);
 const signedMoney = z.number().int().min(-100_000_000).max(100_000_000);
@@ -57,9 +87,13 @@ export const expenseSchema = z.object({
   id,
   description: z.string().trim().min(1).max(200),
   category: z.enum(EXPENSE_CATEGORIES),
+  /** Fixa (contas recorrentes) ou eventual (conserto, compra pontual). Sem valor, vale o sugerido pela categoria. */
+  kind: z.enum(EXPENSE_KINDS).optional(),
   amountCents: money,
   /** Paga com o dinheiro do fundo de reserva. */
   fromReserve: z.boolean().default(false),
+  /** Nota ou recibo anexado (id em condo_receipts). */
+  receiptId: z.number().int().positive().optional(),
   /** false = a pagar: ainda não saiu do banco. */
   paid: z.boolean().default(true),
   /**

@@ -16,10 +16,85 @@ import {
   ChargeRule,
 } from "@/components/condo/quota-table";
 import { BuildingBoard } from "@/components/condo/building-board";
-import { formatDate } from "@/components/condo/condo-utils";
+import { formatDate, receiptHref } from "@/components/condo/condo-utils";
 import { trpc } from "@/lib/trpc";
 import { formatMoney, formatMonth } from "@shared/calc";
-import type { PublicDashboard as Board } from "@shared/public-dashboard";
+import { EXPENSE_KIND_LABEL } from "@shared/condo";
+import type {
+  PublicDashboard as Board,
+  PublicMonth,
+} from "@shared/public-dashboard";
+
+function AccountsReport({ month }: { month: PublicMonth }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <p>
+        <button
+          type="button"
+          className="link"
+          aria-expanded={open}
+          onClick={() => setOpen(value => !value)}
+        >
+          Prestação de contas
+        </button>
+      </p>
+      {open ? (
+        <Panel
+          title={`Prestação de contas de ${formatMonth(month.competence)}`}
+        >
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Despesa</th>
+                  <th>Nota</th>
+                  <th className="num">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {month.expenses.map(e => (
+                  <tr key={e.id}>
+                    <td>
+                      {e.description}
+                      <small>
+                        {e.category}
+                        {e.paidOn ? ` · paga em ${formatDate(e.paidOn)}` : ""}
+                      </small>
+                    </td>
+                    <td>
+                      {e.receiptId ? (
+                        <a
+                          className="link"
+                          href={receiptHref(e.receiptId)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Ver nota
+                        </a>
+                      ) : (
+                        <span className="muted">Sem nota</span>
+                      )}
+                    </td>
+                    <td className="num">{formatMoney(e.amountCents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={2}>Total</td>
+                  <td className="num">
+                    {formatMoney(month.totals.expensesCents)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </Panel>
+      ) : null}
+    </>
+  );
+}
 
 function BoardContent({
   data,
@@ -98,7 +173,7 @@ function BoardContent({
                     <td>
                       {e.description}
                       <small>
-                        {e.category}
+                        {e.category} · {EXPENSE_KIND_LABEL[e.kind]}
                         {e.fromReserve ? " · fundo de reserva" : ""}
                       </small>
                       {e.paid ? (
@@ -117,6 +192,14 @@ function BoardContent({
               </tbody>
               <tfoot>
                 <tr>
+                  <td>Fixas</td>
+                  <td className="num">{formatMoney(month.kinds.fixa)}</td>
+                </tr>
+                <tr>
+                  <td>Eventuais</td>
+                  <td className="num">{formatMoney(month.kinds.eventual)}</td>
+                </tr>
+                <tr>
                   <td>Total</td>
                   <td className="num">
                     {formatMoney(month.totals.expensesCents)}
@@ -129,6 +212,8 @@ function BoardContent({
           <p className="muted">Nenhuma despesa lançada.</p>
         )}
       </Panel>
+
+      {month.status === "closed" ? <AccountsReport month={month} /> : null}
 
       <Panel title="Caixa do condomínio">
         <CashLines cash={month.cash} />

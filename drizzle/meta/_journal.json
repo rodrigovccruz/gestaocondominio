@@ -15,6 +15,13 @@
       "when": 1796768031312,
       "tag": "0001_pontos_de_restauracao",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796773143375,
+      "tag": "0002_notas_das_despesas",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,12 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import {
   EXPENSE_CATEGORIES,
+  EXPENSE_KINDS,
+  EXPENSE_KIND_LABEL,
+  defaultKind,
+  expenseKind,
+  kindTotals,
+  type ExpenseKind,
   type CondoState,
   type Expense,
   type ExpenseCategory,
@@ -67,6 +73,8 @@ import {
   parseReadingInput,
   parseSignedMoneyInput,
   readingInput,
+  prepareReceipt,
+  receiptHref,
 } from "@/components/condo/condo-utils";
 
 type Saved = { state: CondoState; revision: number };
@@ -657,12 +665,27 @@ function DespesasTab({
   const [editing, setEditing] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ExpenseCategory>("Água");
+  const [kind, setKind] = useState<ExpenseKind>(defaultKind("Água"));
   const [amount, setAmount] = useState("");
   const [fromReserve, setFromReserve] = useState(false);
   const [paid, setPaid] = useState(false);
   const [paidOn, setPaidOn] = useState(todayDate());
+  const [receiptId, setReceiptId] = useState<number | undefined>();
+  const [receiptName, setReceiptName] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [originalReceipt, setOriginalReceipt] = useState<number | undefined>();
+  const uploadReceipt = trpc.receipt.upload.useMutation();
+  const removeReceipt = trpc.receipt.remove.useMutation();
+  const dropReceipt = (id: number | undefined) =>
+    id ? removeReceipt.mutateAsync({ id }).catch(() => undefined) : undefined;
 
-  const reset = () => {
+  const reset = (keepFile = true) => {
+    // arquivo enviado e não usado: descarta
+    if (!keepFile && receiptId && receiptId !== originalReceipt)
+      void dropReceipt(receiptId);
+    setReceiptId(undefined);
+    setReceiptName("");
+    setOriginalReceipt(undefined);
     setEditing(null);
     setDescription("");
     setAmount("");
@@ -670,20 +693,43 @@ function DespesasTab({
     setPaid(false);
     setPaidOn(todayDate());
   };
+  const pickReceipt = async (file: File | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const prepared = await prepareReceipt(file);
+      const { id } = await uploadReceipt.mutateAsync(prepared);
+      if (receiptId && receiptId !== originalReceipt)
+        void dropReceipt(receiptId);
+      setReceiptId(id);
+      setReceiptName(prepared.name);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível enviar a nota."
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const amountCents = parseMoneyInput(amount);
     if (!description.trim()) return void toast.error("Informe a descrição.");
+    if (uploading) return void toast.error("Aguarde o envio da nota.");
     if (amountCents === null || amountCents === 0)
       return void toast.error("Valor inválido.");
     const item: Expense = {
       id: editing ?? createId("desp"),
       description: description.trim(),
       category,
+      kind,
       amountCents,
       fromReserve,
       paid,
       paidOn: paid && paidOn ? paidOn : null,
+      receiptId,
     };
     const expenses = editing
       ? month.expenses.map(e => (e.id === editing ? item : e))
@@ -693,17 +739,25 @@ function DespesasTab({
         expenses,
         editing ? "Despesa alterada." : "Despesa lançada."
       )
-    )
+    ) {
+      // a nota antiga foi trocada ou tirada: apaga do banco
+      if (originalReceipt && originalReceipt !== receiptId)
+        void dropReceipt(originalReceipt);
       reset();
+    }
   };
   const edit = (e: Expense) => {
     setEditing(e.id);
     setDescription(e.description);
     setCategory(e.category);
+    setKind(expenseKind(e));
     setAmount(moneyInput(e.amountCents));
     setFromReserve(e.fromReserve);
     setPaid(e.paid);
     setPaidOn(e.paidOn ?? todayDate());
+    setReceiptId(e.receiptId);
+    setOriginalReceipt(e.receiptId);
+    setReceiptName(e.receiptId ? "Nota anexada" : "");
   };
   const markPaid = (e: Expense) =>
     void onSaveExpenses(
@@ -717,9 +771,12 @@ function DespesasTab({
     void onSaveExpenses(
       month.expenses.filter(x => x.id !== e.id),
       "Despesa removida."
-    );
+    ).then(ok => {
+      if (ok) void dropReceipt(e.receiptId);
+    });
   };
   const total = month.expenses.reduce((sum, e) => sum + e.amountCents, 0);
+  const byKind = kindTotals(month.expenses);
 
   return (
     <>
@@ -741,13 +798,29 @@ function DespesasTab({
               <select
                 className="input"
                 value={category}
-                onChange={event =>
-                  setCategory(event.target.value as ExpenseCategory)
-                }
+                onChange={event => {
+                  const next = event.target.value as ExpenseCategory;
+                  setCategory(next);
+                  setKind(defaultKind(next));
+                }}
               >
                 {EXPENSE_CATEGORIES.map(c => (
                   <option key={c} value={c}>
                     {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Tipo</span>
+              <select
+                className="input"
+                value={kind}
+                onChange={event => setKind(event.target.value as ExpenseKind)}
+              >
+                {EXPENSE_KINDS.map(k => (
+                  <option key={k} value={k}>
+                    {EXPENSE_KIND_LABEL[k]}
                   </option>
                 ))}
               </select>
@@ -784,6 +857,44 @@ function DespesasTab({
                 />
               </label>
             ) : null}
+            <div className="field">
+              <span>Nota (foto ou PDF)</span>
+              {receiptId ? (
+                <p className="muted small">
+                  <a
+                    className="link"
+                    href={receiptHref(receiptId)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {receiptName || "Nota anexada"}
+                  </a>{" "}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      if (receiptId !== originalReceipt)
+                        void dropReceipt(receiptId);
+                      setReceiptId(undefined);
+                      setReceiptName("");
+                    }}
+                  >
+                    Tirar
+                  </button>
+                </p>
+              ) : null}
+              <input
+                className="input"
+                type="file"
+                accept="image/*,application/pdf"
+                disabled={uploading}
+                onChange={event => {
+                  void pickReceipt(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+              {uploading ? <small>Enviando...</small> : null}
+            </div>
             <label className="check">
               <input
                 type="checkbox"
@@ -796,7 +907,11 @@ function DespesasTab({
               <Plus size={16} /> {editing ? "Salvar" : "Lançar"}
             </Button>
             {editing ? (
-              <Button type="button" variant="ghost" onClick={reset}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => reset(false)}
+              >
                 Cancelar
               </Button>
             ) : null}
@@ -819,7 +934,7 @@ function DespesasTab({
                     <td>
                       {e.description}
                       <small>
-                        {e.category}
+                        {e.category} · {EXPENSE_KIND_LABEL[expenseKind(e)]}
                         {e.fromReserve ? " · fundo de reserva" : ""}
                       </small>
                       {e.paid ? (
@@ -831,6 +946,16 @@ function DespesasTab({
                       ) : (
                         <Badge tone="open">A pagar</Badge>
                       )}
+                      {e.receiptId ? (
+                        <a
+                          className="link"
+                          href={receiptHref(e.receiptId)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Ver nota
+                        </a>
+                      ) : null}
                     </td>
                     <td className="num">{formatMoney(e.amountCents)}</td>
                     {!locked ? (
@@ -868,6 +993,16 @@ function DespesasTab({
                 ))}
               </tbody>
               <tfoot>
+                <tr>
+                  <td>Fixas</td>
+                  <td className="num">{formatMoney(byKind.fixa)}</td>
+                  {!locked ? <td /> : null}
+                </tr>
+                <tr>
+                  <td>Eventuais</td>
+                  <td className="num">{formatMoney(byKind.eventual)}</td>
+                  {!locked ? <td /> : null}
+                </tr>
                 <tr>
                   <td>Total</td>
                   <td className="num">{formatMoney(total)}</td>

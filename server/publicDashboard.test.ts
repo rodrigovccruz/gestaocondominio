@@ -156,6 +156,42 @@ describe("quadro público", () => {
       expect(serialized).not.toContain(hidden);
   });
 
+  it("a nota só vai ao quadro público com o mês fechado", () => {
+    const state = fixtureState();
+    const comNota = (status: "open" | "closed") => ({
+      ...state,
+      months: state.months.map((m, i) =>
+        i === 0
+          ? {
+              ...m,
+              status,
+              expenses: [
+                {
+                  id: "d1",
+                  description: "Conta",
+                  category: "Água" as const,
+                  amountCents: 100,
+                  fromReserve: false,
+                  paid: true,
+                  paidOn: null,
+                  receiptId: 7,
+                },
+              ],
+            }
+          : m
+      ),
+    });
+    const competence = state.months[0].competence;
+    expect(
+      toPublicDashboard(comNota("open"), competence).month?.expenses[0]
+        .receiptId
+    ).toBeNull();
+    expect(
+      toPublicDashboard(comNota("closed"), competence).month?.expenses[0]
+        .receiptId
+    ).toBe(7);
+  });
+
   it("retorna mês nulo quando nada foi lançado", () => {
     expect(toPublicDashboard({ ...initialState, name: "Vazio" })).toEqual({
       name: "Vazio",

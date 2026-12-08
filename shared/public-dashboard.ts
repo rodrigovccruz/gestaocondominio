@@ -1,5 +1,5 @@
 import type { CashSummary, MonthTotals, UnitQuota } from "./calc";
-import type { ExpenseCategory } from "./condo";
+import type { ExpenseCategory, ExpenseKind } from "./condo";
 
 /** Caixa sem o extrato do banco (que fica só para o síndico). */
 export type PublicCash = Omit<CashSummary, "bankCents" | "differenceCents">;
@@ -15,11 +15,15 @@ export type PublicMonth = {
     id: string;
     description: string;
     category: ExpenseCategory;
+    kind: ExpenseKind;
     amountCents: number;
     fromReserve: boolean;
     paid: boolean;
     paidOn: string | null;
+    /** Só vai para o quadro público quando o mês está fechado. */
+    receiptId: number | null;
   }[];
+  kinds: { fixa: number; eventual: number };
   categories: { category: ExpenseCategory; amountCents: number }[];
   totals: MonthTotals;
   quotas: Omit<UnitQuota, "unitId">[];
