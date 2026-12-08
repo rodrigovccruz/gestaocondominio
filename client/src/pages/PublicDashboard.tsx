@@ -16,7 +16,7 @@ import {
   ChargeRule,
 } from "@/components/condo/quota-table";
 import { BuildingBoard } from "@/components/condo/building-board";
-import { formatDate } from "@/components/condo/condo-utils";
+import { formatDate, receiptHref } from "@/components/condo/condo-utils";
 import { trpc } from "@/lib/trpc";
 import { formatMoney, formatMonth } from "@shared/calc";
 import { EXPENSE_KIND_LABEL } from "@shared/condo";
@@ -63,10 +63,10 @@ function AccountsReport({ month }: { month: PublicMonth }) {
                       </small>
                     </td>
                     <td>
-                      {e.receiptUrl ? (
+                      {e.receiptId ? (
                         <a
                           className="link"
-                          href={e.receiptUrl}
+                          href={receiptHref(e.receiptId)}
                           target="_blank"
                           rel="noopener noreferrer"
                         >

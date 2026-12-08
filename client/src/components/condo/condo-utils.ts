@@ -114,3 +114,58 @@ export function parseApiError(error: unknown) {
   if (code === "BAD_REQUEST") return "Revise os valores informados.";
   return "Não foi possível salvar agora. Tente de novo.";
 }
+
+const RECEIPT_MAX_BYTES = 2_500_000;
+const RECEIPT_MAX_SIDE = 1600;
+
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
+/**
+ * Prepara a nota para enviar: foto é reduzida (lado maior 1600 px, JPEG) para
+ * ocupar pouco espaço no banco; PDF vai como está, até 2,5 MB.
+ */
+export async function prepareReceipt(
+  file: File
+): Promise<{ name: string; dataBase64: string }> {
+  if (file.type === "application/pdf") {
+    if (file.size > RECEIPT_MAX_BYTES)
+      throw new Error(
+        "O PDF passa de 2,5 MB. Reduza o arquivo e tente de novo."
+      );
+    return {
+      name: file.name,
+      dataBase64: toBase64(new Uint8Array(await file.arrayBuffer())),
+    };
+  }
+  if (!file.type.startsWith("image/"))
+    throw new Error("Envie uma foto ou um PDF.");
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(
+    1,
+    RECEIPT_MAX_SIDE / Math.max(bitmap.width, bitmap.height)
+  );
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Não foi possível preparar a foto.");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>(resolve =>
+    canvas.toBlob(resolve, "image/jpeg", 0.78)
+  );
+  if (!blob || blob.size > RECEIPT_MAX_BYTES)
+    throw new Error("A foto ficou grande demais. Tente de novo com outra.");
+  return {
+    name: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+    dataBase64: toBase64(new Uint8Array(await blob.arrayBuffer())),
+  };
+}
+
+export const receiptHref = (id: number) => `/api/receipt/${id}`;

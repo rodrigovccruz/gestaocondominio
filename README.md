@@ -14,7 +14,7 @@ O mês do síndico:
 1. **Novo mês**: as leituras anteriores vêm do mês passado e as atuais nascem **vazias**, para forçar a digitação; taxa, percentuais e preços vêm das tarifas vigentes. O mês guarda a cópia, então mudar o salário mínimo não altera meses já criados.
 2. **Leituras**: digita a leitura atual de água e gás de cada apartamento, mesmo as que não mudaram. Leitura vazia conta consumo zero e impede fechar o mês.
 3. **Cobrança**: confere a taxa, os percentuais e os preços do m³ (a água pode ser calculada pela conta da Copasa dos aptos) e lança cobranças avulsas (multa, reembolso).
-4. **Despesas**: lança cada conta com a situação **Paga** (e a data em que saiu do banco) ou **A pagar**, classifica como **fixa** ou **eventual** (a categoria sugere; os subtotais aparecem no painel e no quadro dos moradores, sem mudar cota nem caixa) e marca as que saem do fundo de reserva. Cada despesa aceita o **link da nota** (https, guardada fora do app, como no Drive). Com o mês fechado, o quadro dos moradores mostra o link **Prestação de contas**, com cada despesa, o valor e a nota; o link da nota só vai ao quadro público depois do fechamento. O visto na lista marca como paga hoje; para uma conta paga em outra data, edite com o lápis.
+4. **Despesas**: lança cada conta com a situação **Paga** (e a data em que saiu do banco) ou **A pagar**, classifica como **fixa** ou **eventual** (a categoria sugere; os subtotais aparecem no painel e no quadro dos moradores, sem mudar cota nem caixa) e marca as que saem do fundo de reserva. Cada despesa aceita uma **nota** (foto ou PDF) enviada pela tela: a foto é reduzida no aparelho (lado maior 1600 px, JPEG) e o arquivo fica no banco (tabela `condo_receipts`, limite de 2,5 MB). Com o mês fechado, o quadro dos moradores mostra o link **Prestação de contas**, com cada despesa, o valor e a nota. A nota só fica visível ao público depois do fechamento, e nota de mês fechado não pode ser removida. O visto na lista marca como paga hoje; para uma conta paga em outra data, edite com o lápis.
 5. **Pagamentos**: registra quanto cada apartamento pagou da cota **deste mês**, mesmo que o dinheiro entre no banco depois.
 6. **Painel**: digita o saldo do extrato e vê se bateu. Fecha o mês: o saldo final fica nele e vira a abertura do mês seguinte.
 
@@ -123,6 +123,7 @@ O ponto fica **no mesmo banco**: não protege se o banco inteiro for perdido. Cr
 | `server/publicDashboard.ts`            | O que o quadro público pode mostrar             |
 | `server/syndic-auth.ts`                | Login, sessão e limite de tentativas do síndico |
 | `server/snapshots.ts`                  | Pontos de restauração: criar, listar, restaurar |
+| `server/receipts.ts`                   | Notas das despesas: enviar, baixar, remover     |
 | `server/bootstrap.ts`                  | Migrações e criação do condomínio em banco novo |
 | `server/vercel.ts`                     | Função da Vercel (API)                          |
 | `client/src/pages/PublicDashboard.tsx` | Quadro dos moradores                            |
@@ -132,4 +133,4 @@ O ponto fica **no mesmo banco**: não protege se o banco inteiro for perdido. Cr
 
 O estado inteiro do condomínio é um JSON numa linha de `condo_states`. Dinheiro em centavos inteiros, leituras em milésimos de m³.
 
-O banco tem cinco tabelas: `users` (o síndico), `condo_states`, `condo_snapshots` (os pontos de restauração), `syndic_sessions` e `syndic_login_rate_limits`. As migrações estão em `drizzle/`.
+O banco tem seis tabelas: `users` (o síndico), `condo_states`, `condo_snapshots` (os pontos de restauração), `condo_receipts` (as notas das despesas), `syndic_sessions` e `syndic_login_rate_limits`. As migrações estão em `drizzle/`.

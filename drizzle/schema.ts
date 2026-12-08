@@ -1,4 +1,5 @@
 import {
+  customType,
   integer,
   jsonb,
   pgEnum,
@@ -109,3 +110,22 @@ export const condoSnapshots = pgTable(
 );
 
 export type CondoSnapshot = typeof condoSnapshots.$inferSelect;
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+/** Notas e recibos das despesas (foto ou PDF), guardados no próprio banco. */
+export const condoReceipts = pgTable("condo_receipts", {
+  id: serial("id").primaryKey(),
+  ownerId: integer("ownerId")
+    .notNull()
+    .references(() => users.id),
+  fileName: varchar("fileName", { length: 200 }).notNull(),
+  mime: varchar("mime", { length: 40 }).notNull(),
+  sizeBytes: integer("sizeBytes").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type CondoReceipt = typeof condoReceipts.$inferSelect;

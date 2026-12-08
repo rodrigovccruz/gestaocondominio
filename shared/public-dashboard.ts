@@ -21,7 +21,7 @@ export type PublicMonth = {
     paid: boolean;
     paidOn: string | null;
     /** Só vai para o quadro público quando o mês está fechado. */
-    receiptUrl: string | null;
+    receiptId: number | null;
   }[];
   kinds: { fixa: number; eventual: number };
   categories: { category: ExpenseCategory; amountCents: number }[];

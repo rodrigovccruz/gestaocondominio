@@ -12,6 +12,7 @@ import {
 } from "./publicDashboard";
 import { condoRouter } from "./condo";
 import { snapshotRouter } from "./snapshots";
+import { receiptRouter } from "./receipts";
 
 export const appRouter = router({
   // Platform health/config routes remain public; project admin access is not.
@@ -35,6 +36,7 @@ export const appRouter = router({
   }),
   condo: condoRouter,
   snapshot: snapshotRouter,
+  receipt: receiptRouter,
 });
 
 export type AppRouter = typeof appRouter;

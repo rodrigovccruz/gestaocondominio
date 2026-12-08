@@ -83,13 +83,6 @@ export const readingSchema = z
     path: ["gasCurrent"],
   });
 
-export const RECEIPT_URL_RE = /^https:\/\/[^\s]+$/i;
-const receiptUrl = z
-  .string()
-  .trim()
-  .max(500)
-  .regex(RECEIPT_URL_RE, "O link da nota deve começar com https://");
-
 export const expenseSchema = z.object({
   id,
   description: z.string().trim().min(1).max(200),
@@ -99,8 +92,8 @@ export const expenseSchema = z.object({
   amountCents: money,
   /** Paga com o dinheiro do fundo de reserva. */
   fromReserve: z.boolean().default(false),
-  /** Link da nota ou recibo (https), guardado em outro lugar, como o Drive. */
-  receiptUrl: receiptUrl.optional(),
+  /** Nota ou recibo anexado (id em condo_receipts). */
+  receiptId: z.number().int().positive().optional(),
   /** false = a pagar: ainda não saiu do banco. */
   paid: z.boolean().default(true),
   /**
