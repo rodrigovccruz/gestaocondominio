@@ -109,21 +109,7 @@ SET state = (SELECT state FROM condo_snapshots WHERE tag = 'NOME_DO_PONTO'),
     "updatedAt" = now();
 ```
 
-O ponto fica **no mesmo banco**: não protege se o banco inteiro for perdido. Para isso, guarde também um backup em arquivo (abaixo).
-
-## Backup e virada de produção
-
-`BACKUP_BANCO_AAAA-MM-DD.md` guarda o estado do condomínio de um dia como **script SQL de restauração**, com a conferência para rodar depois. O script **substitui todo o estado do condomínio** (cadastro, tarifas e meses) pelo do arquivo e sobe a revisão, para uma aba aberta do síndico não gravar por cima. Não restaura a senha nem as sessões. Rode só no banco de produção, pelo SQL Editor do Neon (Vercel, aba Storage) ou pelo `psql`.
-
-Para tirar um backup novo: no SQL Editor, `SELECT revision, state FROM condo_states;`, e troque a revisão e o JSON no script do arquivo.
-
-Checklist da virada:
-
-1. Tire um backup novo antes de restaurar, se houver lançamentos que valha guardar.
-2. Rode o script no banco de produção e a conferência do arquivo.
-3. Peça para quem estiver com `/sindico` aberto recarregar a página.
-4. Confira o quadro público e compare a conta corrente com o extrato do banco.
-5. Troque a senha do síndico na Vercel (Production e Preview) e faça um Redeploy.
+O ponto fica **no mesmo banco**: não protege se o banco inteiro for perdido. Crie um ponto antes de fechar cada mês e antes de qualquer mudança grande. O Neon também mantém um histórico do banco que dá para consultar pelo painel da Vercel (aba Storage).
 
 ## Código
 

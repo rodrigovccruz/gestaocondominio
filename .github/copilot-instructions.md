@@ -8,5 +8,5 @@ App de gestão de condomínio pequeno. Interface e textos em português do Brasi
 4. Mês fechado não muda; o servidor valida isso em `server/condo.ts`.
 5. O quadro público só mostra o que `server/publicDashboard.ts` monta. Nunca exponha moradores ou dívida por apartamento.
 6. Não mexa no login (`server/syndic-auth.ts`) sem pedido explícito.
-7. Testes usam mocks. Produção usa o banco `condo-db` e o ambiente de teste (branch `teste`) usa o `condo-db-teste`: nunca rode seed ou teste destrutivo contra produção. O backup de restauração está em `BACKUP_BANCO_*.md`.
+7. Testes usam mocks. Produção usa o banco `condo-db` e o ambiente de teste (branch `teste`) usa o `condo-db-teste`: nunca rode seed ou teste destrutivo contra produção. A restauração é feita pelos pontos de restauração (aba Cadastro); não há backup em arquivo no repositório.
 8. Mantenha simples: 10 apartamentos, um síndico.
